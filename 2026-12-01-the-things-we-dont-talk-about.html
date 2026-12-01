@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>The Things We Don&#39;t Talk About · Tue, Dec 1, 2026</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+
+/* Layout: a stage-lit songbook. Home is a stacked list (set up next, library, past sets); a chart view is one tall column of monospaced chords over lyrics with a sticky control bar at the bottom. Dark-first for stage light. */
+:root{
+  --bg:#101318; --surface:#181c23; --surface-2:#20252e; --line:#2c323d;
+  --fg:#ecebe6; --muted:#9aa1ad; --chord:#f2a541; --accent:#f2a541; --accent-ink:#1a1206;
+  --section:#7fb7c9; --good:#7cc49b; --warn:#e6b85c; --danger:#e07a6a;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --fs:18px;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f2f3f1; --surface:#ffffff; --surface-2:#e8eae6; --line:#d3d6d0;
+  --fg:#1b1d21; --muted:#5c616b; --chord:#b4530a; --accent:#b4530a; --accent-ink:#ffffff;
+  --section:#2f6f86; --good:#2f7d52; --warn:#94680f; --danger:#b23b2b; color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#f2f3f1; --surface:#ffffff; --surface-2:#e8eae6; --line:#d3d6d0;
+  --fg:#1b1d21; --muted:#5c616b; --chord:#b4530a; --accent:#b4530a; --accent-ink:#ffffff;
+  --section:#2f6f86; --good:#2f7d52; --warn:#94680f; --danger:#b23b2b; color-scheme:light}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 120px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--display);letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.05}
+h1{font-size:44px;font-weight:800;text-transform:uppercase}
+h2{font-size:26px;font-weight:800;text-transform:uppercase}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px}
+.btn{border:1px solid var(--line);background:var(--surface);padding:9px 14px;border-radius:10px;font-weight:600;font-size:14px;display:inline-flex;gap:6px;align-items:center;min-height:42px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger)}
+.btn.sm{min-height:34px;padding:5px 10px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:default}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600;font-family:var(--mono);background:var(--surface-2);color:var(--fg);white-space:nowrap}
+.badge.capo{background:var(--accent);color:var(--accent-ink)}
+.badge.changed{background:transparent;border:1px solid var(--warn);color:var(--warn);font-family:var(--body)}
+.badge.retired{background:transparent;border:1px solid var(--muted);color:var(--muted);font-family:var(--body)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.input{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:42px}
+textarea.input{min-height:140px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.brand .eyebrow{margin-bottom:6px}
+.brand h1 span{color:var(--accent)}
+
+/* up next */
+.next{border:1px solid var(--line);border-radius:16px;padding:18px;background:linear-gradient(160deg,var(--surface) 0%,var(--surface-2) 100%);display:flex;flex-direction:column;gap:12px}
+.next h2{font-size:32px}
+.setlist-mini{display:flex;flex-wrap:wrap;gap:6px}
+.setlist-mini span{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+
+/* library */
+.lib-tools{display:flex;flex-direction:column;gap:10px;margin:14px -4px 6px;padding:8px 4px;position:sticky;top:0;z-index:10;background:var(--bg)}
+.songs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.songs li{border-bottom:1px solid var(--line)}
+.songrow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 4px;width:100%;text-align:left;background:none;border:0}
+.songrow:hover .t{color:var(--accent)}
+.songrow .t{font-weight:600;font-size:16px;min-width:0}
+.songrow .a{color:var(--muted);font-size:13px;grid-column:1}
+.songrow .meta{grid-row:1 / span 2;grid-column:2;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.plays{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sets{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.setrow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);width:100%;text-align:left}
+.date{font-family:var(--mono);font-size:13px;text-align:center;line-height:1.1;min-width:48px}
+.date b{display:block;font-family:var(--display);font-size:24px}
+section{margin-top:30px}
+
+/* chart */
+.songhead{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.songhead h1{font-size:40px}
+.memo{border-left:3px solid var(--accent);background:var(--surface);padding:10px 14px;border-radius:0 10px 10px 0;font-size:15px;white-space:pre-wrap}
+.memo .eyebrow{display:block;margin-bottom:2px;color:var(--accent)}
+.jumps{display:flex;gap:6px;flex-wrap:wrap}
+.jumps button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:600;color:var(--section)}
+.chart{font-family:var(--mono);font-size:var(--fs);line-height:1.25;margin-top:10px;overflow-wrap:anywhere}
+.chart .ln{min-height:1.25em}
+.chart .sec{font-family:var(--body);font-weight:600;color:var(--section);font-size:calc(var(--fs) * .8);text-transform:uppercase;letter-spacing:.06em;margin-top:.9em;scroll-margin-top:16px}
+.chart .pairline{display:flex;flex-wrap:wrap;align-items:flex-end;margin-bottom:.15em}
+.chart .pair{display:inline-flex;flex-direction:column;white-space:pre}
+.chart .c{color:var(--chord);font-weight:600;min-height:1.25em}
+.chart .chordonly{color:var(--chord);font-weight:600;white-space:pre-wrap}
+.chart .lyr{white-space:pre-wrap}
+.chart .ic{color:var(--chord);font-weight:600}
+.oldver{border:1px dashed var(--warn);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:14px}
+.endnav{margin-top:40px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* control bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.bar .in{max-width:860px;margin:0 auto;display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.grp{display:flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:2px}
+.grp button{background:none;border:0;min-width:40px;min-height:40px;border-radius:8px;font-weight:700;font-size:15px;padding:0 8px}
+.grp button:hover{background:var(--surface-2)}
+.grp .v{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.play{min-width:56px;min-height:46px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:15px;padding:0 14px}
+.play[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+
+/* set editor */
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.item .n{font-family:var(--display);font-size:24px;color:var(--muted);text-align:center}
+.item .body{min-width:0;display:flex;flex-direction:column;gap:4px}
+.item .ttl{font-weight:600}
+.item.skipped .ttl{text-decoration:line-through;color:var(--muted)}
+.item .ctl{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.item select,.item input,.item textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:13px}
+.item.spiel{border-style:dashed;background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.item.spiel .n{font-size:20px}
+.item textarea{width:100%;min-height:84px;font-family:inherit;font-size:14px;line-height:1.45;resize:vertical}
+.spielcard{font-size:calc(var(--fs) * 1.35);line-height:1.5;white-space:pre-wrap;padding:22px 0 40px;max-width:30em}
+.spielcard.ph{color:var(--muted);font-family:var(--display);font-size:calc(var(--fs) * 1.8)}
+.addspiel{display:flex;gap:8px;flex-wrap:wrap}
+[hidden]{display:none!important}
+.chart{padding-bottom:45vh}
+.drag{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-size:18px;line-height:1;min-width:34px}
+.item.dragging{opacity:.85;box-shadow:0 8px 24px rgba(0,0,0,.35);position:relative;z-index:5}
+.item.dropbefore{box-shadow:0 -3px 0 var(--accent)}
+.item.dropafter{box-shadow:0 3px 0 var(--accent)}
+.clock{color:var(--accent)}
+/* stage navigation: pinned to the top in a set, quiet but easy to hit */
+.stagenav{position:sticky;top:0;z-index:15;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px))) 10px;padding:calc(6px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));
+  background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.stagenav .pos{text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.navbtn.edit{min-height:30px;padding:3px 10px;font-size:13px;font-family:var(--body);color:var(--fg)}
+.navbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:14px;max-width:46vw}
+.navbtn{white-space:nowrap;min-width:0;flex-direction:row!important}
+.navbtn .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}
+.navbtn.next{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+.navbtn[disabled]{opacity:.35}
+.endnav .navbtn{min-height:46px;font-size:15px}
+/* photo picker */
+.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;border:1px dashed var(--line);border-radius:14px;background:var(--bg);font-weight:600;font-size:15px;text-align:center;padding:10px}
+.pick .ico{font-size:26px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumb{position:relative;width:96px;height:120px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:1}
+.thumb .pg{position:absolute;left:4px;bottom:4px;font-size:11px;font-family:var(--mono);background:rgba(0,0,0,.6);color:#fff;border-radius:4px;padding:1px 5px}
+.cue{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--surface);display:flex;flex-direction:column;gap:14px}
+.cue .big{font-family:var(--display);font-weight:800;text-transform:none;font-size:calc(var(--fs) * 2.4);line-height:1;display:flex;gap:.6em;flex-wrap:wrap}
+.cue .big span{color:var(--accent)}
+.cue .lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;font-family:var(--body);display:block}
+.badge.heart{background:transparent;border:1px solid var(--section);color:var(--section);font-family:var(--body)}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,var(--bg) 70%,transparent);display:flex;align-items:flex-end;justify-content:center;padding-top:env(safe-area-inset-top,0px)}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:86vh;overflow:auto;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:10px;font-weight:600;font-size:14px}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
+a.navbtn,a.btn{text-decoration:none;color:inherit}
+.back{background:none;border:0;color:var(--muted);font-weight:600;padding:6px 0;min-height:36px}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+@media (max-width:520px){.item{grid-template-columns:28px 1fr}.item .ctl{grid-column:1 / -1;justify-content:flex-start}h1{font-size:36px}.songhead h1{font-size:32px}.grp button{min-width:36px}}
+
+#bandbanner{background:#fbeee3;color:#6e3608;border-bottom:1px solid #efd9c6;padding:9px 16px;font:13px/1.4 var(--body,system-ui),sans-serif;text-align:center}
+@media (prefers-color-scheme:dark){#bandbanner{background:#3a2414;color:#f3cfae;border-color:#5a3820}}
+.absbox{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:440px}
+.seg button{flex:1;border:0;background:var(--surface);color:var(--fg);padding:8px;font-weight:700;font-size:15px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button small{font-weight:500;font-size:11px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button[aria-pressed="true"] small{color:inherit;opacity:.85}</style></head><body><div id="bandbanner">Link works until Tue, Dec 8, 2026 · The Things We Don&#39;t Talk About, Tue, Dec 1, 2026</div><div class="wrap" id="app"><div class="eyebrow">Band set · from Sebastian</div><h1>The Things We Don&#39;t Talk About</h1><section style="margin-top:34px"><div class="eyebrow">Song 1</div><h2>The Things we Don&#39;t Talk About (JUL 2026)</h2><div class="row" style="margin-top:6px"><span class="badge capo">Capo 1</span><span class="badge">Key D</span></div>
+      <div class="chart" style="padding-bottom:0"><div class="lyr">Capo 1</div><div class="ln"></div><div class="chordonly">Intro: D, Dbm, Bm, G</div><div class="sec" id="s0">[Verse 1]</div><div class="pairline"><span class="pair"><span class="c">D     </span><span>There </span></span><span class="pair"><span class="c">   </span><span>is </span></span><span class="pair"><span class="c">  </span><span>a </span></span><span class="pair"><span class="c">        </span><span>silence </span></span><span class="pair"><span class="c">   </span><span>in </span></span><span class="pair"><span class="c"> F#m</span><span>the </span></span><span class="pair"><span class="c">    </span><span>room</span></span></div><div class="pairline"><span class="pair"><span class="c">     </span><span>That </span></span><span class="pair"><span class="c">       </span><span>speaks </span></span><span class="pair"><span class="c">       </span><span>louder </span></span><span class="pair"><span class="c">     </span><span>than </span></span><span class="pair"><span class="c">    </span><span>the </span></span><span class="pair"><span class="c">  Bm</span><span>day </span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>You </span></span><span class="pair"><span class="c">     </span><span>both </span></span><span class="pair"><span class="c">      </span><span>smile </span></span><span class="pair"><span class="c">     </span><span>like </span></span><span class="pair"><span class="c">     </span><span>it&#39;s </span></span><span class="pair"><span class="c">F#m    </span><span>nothing</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>But </span></span><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">     </span><span>know </span></span><span class="pair"><span class="c">     </span><span>it&#39;s </span></span><span class="pair"><span class="c">    </span><span>not </span></span><span class="pair"><span class="c">G   </span><span>okay</span></span></div><div class="pairline"><span class="pair"><span class="c">       </span><span>You&#39;re </span></span><span class="pair"><span class="c">        </span><span>holding </span></span><span class="pair"><span class="c">   </span><span>in </span></span><span class="pair"><span class="c">    </span><span>the </span></span><span class="pair"><span class="c">   D   </span><span>weather</span></span></div><div class="pairline"><span class="pair"><span class="c">     </span><span>Like </span></span><span class="pair"><span class="c">       </span><span>you&#39;re </span></span><span class="pair"><span class="c">       </span><span>trying </span></span><span class="pair"><span class="c">    </span><span>not </span></span><span class="pair"><span class="c">   </span><span>to </span></span><span class="pair"><span class="c">A  </span><span>cry</span></span></div><div class="pairline"><span class="pair"><span class="c">      </span><span>Doing </span></span><span class="pair"><span class="c">     </span><span>your </span></span><span class="pair"><span class="c">     </span><span>part </span></span><span class="pair"><span class="c">   </span><span>to </span></span><span class="pair"><span class="c">   </span><span>be </span></span><span class="pair"><span class="c">   Bm </span><span>steady</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>But </span></span><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">    </span><span>see </span></span><span class="pair"><span class="c">A  </span><span>it </span></span><span class="pair"><span class="c">   </span><span>in </span></span><span class="pair"><span class="c">    G</span><span>your </span></span><span class="pair"><span class="c">    </span><span>eyes</span></span></div><div class="ln"></div><div class="sec" id="s1">[Chorus]</div><div class="pairline"><span class="pair"><span class="c">      </span><span>There </span></span><span class="pair"><span class="c">    </span><span>are </span></span><span class="pair"><span class="c">   G   </span><span>things </span></span><span class="pair"><span class="c">   </span><span>we </span></span><span class="pair"><span class="c">      </span><span>don&#39;t </span></span><span class="pair"><span class="c">  A  </span><span>talk </span></span><span class="pair"><span class="c">    </span><span>Aout</span></span></div><div class="pairline"><span class="pair"><span class="c">     </span><span>That </span></span><span class="pair"><span class="c">    D</span><span>live </span></span><span class="pair"><span class="c">     </span><span>deep </span></span><span class="pair"><span class="c">       </span><span>inside </span></span><span class="pair"><span class="c">    </span><span>our </span></span><span class="pair"><span class="c"> Bm   </span><span>hearts</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>And </span></span><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">    G</span><span>wish </span></span><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">      </span><span>could </span></span><span class="pair"><span class="c">     </span><span>pull </span></span><span class="pair"><span class="c"> A   </span><span>them </span></span><span class="pair"><span class="c">   </span><span>out</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>And </span></span><span class="pair"><span class="c">      D</span><span>gently </span></span><span class="pair"><span class="c">     </span><span>take </span></span><span class="pair"><span class="c">     </span><span>them </span></span><span class="pair"><span class="c"> Bm  </span><span>apart</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>But </span></span><span class="pair"><span class="c">    </span><span>you </span></span><span class="pair"><span class="c">  G   </span><span>carry </span></span><span class="pair"><span class="c">     </span><span>them </span></span><span class="pair"><span class="c">     </span><span>with </span></span><span class="pair"><span class="c"> A   </span><span>grace</span></span></div><div class="pairline"><span class="pair"><span class="c">     </span><span>Even </span></span><span class="pair"><span class="c">     </span><span>when </span></span><span class="pair"><span class="c">D (Dbm)    </span><span>the nights </span></span><span class="pair"><span class="c">   Bm.    </span><span>are rough </span></span><span class="pair"><span class="c">(A)</span><span>   </span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>And </span></span><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">    G</span><span>hope </span></span><span class="pair"><span class="c">    </span><span>you </span></span><span class="pair"><span class="c">     </span><span>feel </span></span><span class="pair"><span class="c">   </span><span>my </span></span><span class="pair"><span class="c">    </span><span>love</span></span></div><div class="lyr">(no chords).        D</div><div class="lyr">I know it&#39;s not enough...</div><div class="ln"></div><div class="sec" id="s2">[Bridge 1]</div><div class="pairline"><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c"> D    </span><span>tried </span></span><span class="pair"><span class="c">   </span><span>to </span></span><span class="pair"><span class="c">     </span><span>keep </span></span><span class="pair"><span class="c">    </span><span>the </span></span><span class="pair"><span class="c">     </span><span>rain </span></span><span class="pair"><span class="c">  A </span><span>away</span></span></div><div class="pairline"><span class="pair"><span class="c">   </span><span>To </span></span><span class="pair"><span class="c">       </span><span>shield </span></span><span class="pair"><span class="c">    </span><span>you </span></span><span class="pair"><span class="c">     </span><span>from </span></span><span class="pair"><span class="c">    </span><span>the </span></span><span class="pair"><span class="c">   Bm</span><span>storm</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>But </span></span><span class="pair"><span class="c">      </span><span>maybe </span></span><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">       </span><span>forgot </span></span><span class="pair"><span class="c">   </span><span>to </span></span><span class="pair"><span class="c"> G </span><span>say</span></span></div><div class="pairline"><span class="pair"><span class="c">  A  </span><span>It&#39;s </span></span><span class="pair"><span class="c">     </span><span>okay </span></span><span class="pair"><span class="c">   </span><span>to </span></span><span class="pair"><span class="c">    </span><span>not </span></span><span class="pair"><span class="c">     </span><span>feel </span></span><span class="pair"><span class="c"> D  </span><span>warm</span></span></div><div class="pairline"><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">       </span><span>regret </span></span><span class="pair"><span class="c">    </span><span>the </span></span><span class="pair"><span class="c">      </span><span>quiet </span></span><span class="pair"><span class="c">    A  </span><span>moments</span></span></div><div class="pairline"><span class="pair"><span class="c">      </span><span>Where </span></span><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">         </span><span>could&#39;ve </span></span><span class="pair"><span class="c">    </span><span>let </span></span><span class="pair"><span class="c">   Bm      </span><span>you cry....</span></span></div><div class="ln"></div><div class="sec" id="s3">[Verse 2]</div><div class="pairline"><span class="pair"><span class="c">Bm</span><span>I </span></span><span class="pair"><span class="c">     </span><span>know </span></span><span class="pair"><span class="c">    </span><span>you </span></span><span class="pair"><span class="c">      </span><span>dream </span></span><span class="pair"><span class="c">   </span><span>in </span></span><span class="pair"><span class="c">     Gm</span><span>silence</span></span></div><div class="pairline"><span class="pair"><span class="c">   </span><span>Of </span></span><span class="pair"><span class="c">  </span><span>a </span></span><span class="pair"><span class="c">     </span><span>path </span></span><span class="pair"><span class="c">       </span><span>that&#39;s </span></span><span class="pair"><span class="c">     </span><span>long </span></span><span class="pair"><span class="c">    </span><span>gone</span></span><span class="pair"><span class="c">Bm</span><span>  </span></span></div><div class="pairline"><span class="pair"><span class="c">      </span><span>Still </span></span><span class="pair"><span class="c">       </span><span>hoping </span></span><span class="pair"><span class="c">    </span><span>for </span></span><span class="pair"><span class="c">  </span><span>a </span></span><span class="pair"><span class="c">      Gm</span><span>chapter </span></span></div><div class="pairline"><span class="pair"><span class="c">      </span><span>Where </span></span><span class="pair"><span class="c">   </span><span>we </span></span><span class="pair"><span class="c">    </span><span>all </span></span><span class="pair"><span class="c">     </span><span>come </span></span><span class="pair"><span class="c">      </span><span>back, </span></span><span class="pair"><span class="c">    G</span><span>rDorn</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>And </span></span><span class="pair"><span class="c">    </span><span>you </span></span><span class="pair"><span class="c">      </span><span>think </span></span><span class="pair"><span class="c">    </span><span>you </span></span><span class="pair"><span class="c">      </span><span>stand </span></span><span class="pair"><span class="c"> D </span><span>so </span></span><span class="pair"><span class="c">      </span><span>steady</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>But </span></span><span class="pair"><span class="c">     </span><span>your </span></span><span class="pair"><span class="c">      </span><span>heart </span></span><span class="pair"><span class="c">      </span><span>leans </span></span><span class="pair"><span class="c">     </span><span>soft </span></span><span class="pair"><span class="c">A   </span><span>and </span></span><span class="pair"><span class="c">    </span><span>wide</span></span></div><div class="pairline"><span class="pair"><span class="c">       </span><span>You&#39;re </span></span><span class="pair"><span class="c">       </span><span>strong </span></span><span class="pair"><span class="c">    </span><span>and </span></span><span class="pair"><span class="c">     </span><span>full </span></span><span class="pair"><span class="c">   </span><span>of </span></span><span class="pair"><span class="c">Bm  </span><span>fire</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>But </span></span><span class="pair"><span class="c">    </span><span>the </span></span><span class="pair"><span class="c">  A  </span><span>ache </span></span><span class="pair"><span class="c">   </span><span>is </span></span><span class="pair"><span class="c">   </span><span>on </span></span><span class="pair"><span class="c"> G  </span><span>the </span></span><span class="pair"><span class="c">      </span><span>inside</span></span></div><div class="ln"></div><div class="sec" id="s4">[Chorus]</div><div class="pairline"><span class="pair"><span class="c">      </span><span>There </span></span><span class="pair"><span class="c">    </span><span>are </span></span><span class="pair"><span class="c">   G   </span><span>things </span></span><span class="pair"><span class="c">   </span><span>we </span></span><span class="pair"><span class="c">      </span><span>don&#39;t </span></span><span class="pair"><span class="c">  A  </span><span>talk </span></span><span class="pair"><span class="c">    </span><span>Aout</span></span></div><div class="pairline"><span class="pair"><span class="c">     </span><span>That </span></span><span class="pair"><span class="c">   D </span><span>echo </span></span><span class="pair"><span class="c">        </span><span>through </span></span><span class="pair"><span class="c">    </span><span>the </span></span><span class="pair"><span class="c">     </span><span>days </span></span><span class="pair"><span class="c">Bm</span><span>  </span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>And </span></span><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">    </span><span>see </span></span><span class="pair"><span class="c">G   </span><span>the </span></span><span class="pair"><span class="c">         </span><span>strength </span></span><span class="pair"><span class="c">  A </span><span>you </span></span><span class="pair"><span class="c">     </span><span>carry</span></span></div><div class="pairline"><span class="pair"><span class="c">   </span><span>In </span></span><span class="pair"><span class="c">  </span><span>a </span></span><span class="pair"><span class="c">     D  </span><span>hundred </span></span><span class="pair"><span class="c">      </span><span>quiet </span></span><span class="pair"><span class="c">   Bm</span><span>ways </span></span></div><div class="pairline"><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">      </span><span>might </span></span><span class="pair"><span class="c">  G   </span><span>never </span></span><span class="pair"><span class="c">     </span><span>find </span></span><span class="pair"><span class="c">    </span><span>the </span></span><span class="pair"><span class="c"> A   </span><span>words</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>But </span></span><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">    D</span><span>hold </span></span><span class="pair"><span class="c"> (Dbm)   </span><span>you when </span></span><span class="pair"><span class="c">    Bm.    </span><span>it&#39;s tough </span></span><span class="pair"><span class="c">(A)</span><span>   </span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>And </span></span><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">  G  </span><span>hope </span></span><span class="pair"><span class="c">    </span><span>you </span></span><span class="pair"><span class="c">     </span><span>feel </span></span><span class="pair"><span class="c">   </span><span>my </span></span><span class="pair"><span class="c">    </span><span>love</span></span></div><div class="pairline"><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">G    </span><span>know </span></span><span class="pair"><span class="c">     </span><span>it&#39;s </span></span><span class="pair"><span class="c">A   </span><span>not </span></span><span class="pair"><span class="c">     Bm  </span><span>enough...</span></span></div><div class="ln"></div><div class="sec" id="s5">[Bridge 2]</div><div class="pairline"><span class="pair"><span class="c">      </span><span>Maybe </span></span><span class="pair"><span class="c">      </span><span>there </span></span><span class="pair"><span class="c">   </span><span>is </span></span><span class="pair"><span class="c">   </span><span>no </span></span><span class="pair"><span class="c">       </span><span>balance</span></span><span class="pair"><span class="c">A</span><span> </span></span></div><div class="pairline"><span class="pair"><span class="c">     </span><span>Only </span></span><span class="pair"><span class="c">        </span><span>moments </span></span><span class="pair"><span class="c">      </span><span>where </span></span><span class="pair"><span class="c">   </span><span>we </span></span><span class="pair"><span class="c">    </span><span>try </span></span><span class="pair"><span class="c">Bm</span><span>  </span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>And </span></span><span class="pair"><span class="c">      </span><span>every </span></span><span class="pair"><span class="c">       </span><span>change </span></span><span class="pair"><span class="c">   </span><span>we </span></span><span class="pair"><span class="c">   G</span><span>make</span></span></div><div class="pairline"><span class="pair"><span class="c">  A</span><span>Is </span></span><span class="pair"><span class="c">  </span><span>a </span></span><span class="pair"><span class="c">        </span><span>chance, </span></span><span class="pair"><span class="c">    </span><span>not </span></span><span class="pair"><span class="c">   </span><span>to </span></span><span class="pair"><span class="c">   D</span><span>say </span></span><span class="pair"><span class="c">       </span><span>goodbye</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>You </span></span><span class="pair"><span class="c">      </span><span>don&#39;t </span></span><span class="pair"><span class="c">     </span><span>need </span></span><span class="pair"><span class="c">   </span><span>to </span></span><span class="pair"><span class="c">     A</span><span>smile </span></span><span class="pair"><span class="c">    </span><span>for </span></span><span class="pair"><span class="c">  </span><span>me</span></span></div><div class="pairline"><span class="pair"><span class="c">     </span><span>It&#39;s </span></span><span class="pair"><span class="c">        </span><span>alright </span></span><span class="pair"><span class="c">   </span><span>to </span></span><span class="pair"><span class="c">    </span><span>ask </span></span><span class="pair"><span class="c">   </span><span>me </span></span><span class="pair"><span class="c"> Bm</span><span>why</span></span></div><div class="sec" id="s6">[Suspense....]</div><div class="ln"></div><div class="sec" id="s7">[Final Chorus]</div><div class="pairline"><span class="pair"><span class="c">      </span><span>There </span></span><span class="pair"><span class="c">    </span><span>are </span></span><span class="pair"><span class="c">   G   </span><span>things </span></span><span class="pair"><span class="c">   </span><span>we </span></span><span class="pair"><span class="c">      </span><span>don&#39;t </span></span><span class="pair"><span class="c">  A  </span><span>talk </span></span><span class="pair"><span class="c">    </span><span>Aout</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>But </span></span><span class="pair"><span class="c">    D  </span><span>you&#39;ll </span></span><span class="pair"><span class="c">      </span><span>never </span></span><span class="pair"><span class="c">     </span><span>walk </span></span><span class="pair"><span class="c">     </span><span>alone</span></span><span class="pair"><span class="c">Bm</span><span>  </span></span></div><div class="pairline"><span class="pair"><span class="c">     </span><span>This </span></span><span class="pair"><span class="c">     G</span><span>house </span></span><span class="pair"><span class="c">   </span><span>is </span></span><span class="pair"><span class="c">     </span><span>made </span></span><span class="pair"><span class="c">   </span><span>of </span></span><span class="pair"><span class="c">   A   </span><span>courage</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>And </span></span><span class="pair"><span class="c">     </span><span>will </span></span><span class="pair"><span class="c"> D     </span><span>always </span></span><span class="pair"><span class="c">   </span><span>be </span></span><span class="pair"><span class="c">   Bm</span><span>your </span></span><span class="pair"><span class="c">    </span><span>home</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>You </span></span><span class="pair"><span class="c">      </span><span>don&#39;t </span></span><span class="pair"><span class="c">G    </span><span>have </span></span><span class="pair"><span class="c">   </span><span>to </span></span><span class="pair"><span class="c">   </span><span>be </span></span><span class="pair"><span class="c">   </span><span>so </span></span><span class="pair"><span class="c"> A   </span><span>brave</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>But </span></span><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">    </span><span>see </span></span><span class="pair"><span class="c">D (Dbm)     </span><span>you, strong </span></span><span class="pair"><span class="c">  Bm.    </span><span>and tough</span></span><span class="pair"><span class="c">(A)</span><span>   </span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>And </span></span><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">    G</span><span>hope </span></span><span class="pair"><span class="c">    </span><span>you </span></span><span class="pair"><span class="c">     </span><span>feel </span></span><span class="pair"><span class="c">   </span><span>my </span></span><span class="pair"><span class="c">    </span><span>love</span></span></div><div class="pairline"><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">G    </span><span>hope </span></span><span class="pair"><span class="c">     </span><span>it&#39;s </span></span><span class="pair"><span class="c">A    </span><span>just </span></span><span class="pair"><span class="c">    Bm</span><span>enough</span></span></div><div class="ln"></div><div class="sec" id="s8">[Outro]</div><div class="pairline"><span class="pair"><span class="c">    </span><span>And </span></span><span class="pair"><span class="c">  </span><span>I </span></span><span class="pair"><span class="c">     </span><span>know </span></span><span class="pair"><span class="c">   </span><span>it </span></span><span class="pair"><span class="c">    </span><span>has </span></span><span class="pair"><span class="c">     </span><span>been </span></span><span class="pair"><span class="c">A     </span><span>rough,</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>But </span></span><span class="pair"><span class="c">    </span><span>the </span></span><span class="pair"><span class="c">        </span><span>hardest </span></span><span class="pair"><span class="c">     </span><span>part </span></span><span class="pair"><span class="c"> Bm</span><span>is </span></span><span class="pair"><span class="c">     </span><span>past,</span></span></div><div class="pairline"><span class="pair"><span class="c">    </span><span>and </span></span><span class="pair"><span class="c">     </span><span>your </span></span><span class="pair"><span class="c">     </span><span>eyes </span></span><span class="pair"><span class="c">      </span><span>begin </span></span><span class="pair"><span class="c">   </span><span>to </span></span><span class="pair"><span class="c"> G   </span><span>smile</span></span></div><div class="pairline"><span class="pair"><span class="c">     </span><span>talk </span></span><span class="pair"><span class="c">   </span><span>in </span></span><span class="pair"><span class="c">   </span><span>20 </span></span><span class="pair"><span class="c">      </span><span>years </span></span><span class="pair"><span class="c">     </span><span>time </span></span><span class="pair"><span class="c">G</span><span> </span></span></div><div class="pairline"><span class="pair"><span class="c">     </span><span>Aout </span></span><span class="pair"><span class="c">    </span><span>the </span></span><span class="pair"><span class="c">       </span><span>things </span></span><span class="pair"><span class="c">    </span><span>you </span></span><span class="pair"><span class="c">        D</span><span>wouldn&#39;t </span></span><span class="pair"><span class="c">    </span><span>ask.</span></span></div><div class="ln"></div><div class="chordonly">Outro: D, Dbm, Bm, G, D</div></div></section></div><div id="barhost"></div>
+<script>(()=>{"use strict";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SHARP=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"],FLAT=["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"],IDX={"C":0,"B#":0,"C#":1,"Db":1,"D":2,"D#":3,"Eb":3,"E":4,"Fb":4,"F":5,"E#":5,"F#":6,"Gb":6,"G":7,"G#":8,"Ab":8,"A":9,"A#":10,"Bb":10,"B":11,"Cb":11};
+const CHORD=/^([A-G])([#b]?)((?:maj|min|dim|aug|sus|add|m|M|\d|b5|#5|b9|#9|#11|\+|°|ø|-|\((?:[^)]*)\))*)(?:\/([A-G])([#b]?))?$/;
+const EXTRA=new Set(["x2","x3","x4","x2.","|","||","-","/","//","///","////","...","…","(x2)","(x3)","x","2","N.C.","NC"]);
+const SEC=/^\s*(\*\*)?\s*(\[[^\]]+\]|\(?(intro|verse|pre-?chorus|chorus|bridge|outro|finale|final chorus|post chorus|instrumental|interlude|solo|ending|ending rap|coda|refrain|fade out|end)\b[^\n]{0,40})\s*(\*\*)?:?\s*$/i;
+function core(tok){ const m=tok.match(/^([(\[]*)(.*?)([)\].,:;]*)$/); return m?[m[1],m[2],m[3]]:["",tok,""]; }
+function isChord(tok){ const [,c]=core(tok); return CHORD.test(c); }
+function transposeChord(tok,steps){
+  if(!steps) return tok;
+  const [pre,c,post]=core(tok); const m=c.match(CHORD); if(!m) return tok;
+  const flat = m[2]==="b" || m[5]==="b";
+  const tr=(r,a)=>{ const i=IDX[r+a]; if(i==null) return r+a; return (flat?FLAT:SHARP)[((i+steps)%12+12)%12]; };
+  return pre+tr(m[1],m[2])+m[3]+(m[4]?"/"+tr(m[4],m[5]):"")+post;
+}
+function isChordLine(line){
+  const toks=line.trim().split(/\s+/).filter(Boolean); if(!toks.length) return false;
+  let ch=0, ok=0; for(const t of toks){ if(isChord(t)){ch++;ok++;} else if(EXTRA.has(t)||/^x\d$/i.test(t)) ok++; }
+  if(!ch) return false;
+  return ok/toks.length>=0.5 || (isChord(toks[0]) && ch/toks.length>=0.34);
+}
+function isSection(line){ const t=line.trim(); if(!t||t.length>70) return false; if(/^\[[^\]]+\]/.test(t)) return true; return SEC.test(t) && !isChordLine(t); }
+function transposeLine(line,steps){
+  if(!steps) return line;
+  let out=""; const re=/\S+/g; let m;
+  while((m=re.exec(line))){ const t=isChord(m[0])?transposeChord(m[0],steps):m[0]; let pos=m.index; if(out.length && pos<=out.length) pos=out.length+1; out=out.padEnd(pos," ")+t; }
+  return out;
+}
+function inlineChords(text,steps){ // [A] style chords inside lyric lines
+  return esc(text).replace(/\[([A-G][#b]?[^\]\s]{0,8})\]/g,(all,c)=> isChord(c)?`[<span class="ic">${esc(transposeChord(c,steps))}</span>]`:all);
+}
+function chunks(c,l){
+  const n=Math.max(c.length,l.length); c=c.padEnd(n," "); l=l.padEnd(n," ");
+  const cuts=[0];
+  for(let i=1;i<n;i++){
+    const lyrStart = l[i-1]===" " && l[i]!==" ";
+    const chordStart = i>=l.trimEnd().length && c[i-1]===" " && c[i]!==" ";
+    const midChord = c[i-1]!==" " && c[i]!==" ";
+    if((lyrStart||chordStart) && !midChord) cuts.push(i);
+  }
+  cuts.push(n);
+  const out=[]; for(let k=0;k<cuts.length-1;k++) out.push([c.slice(cuts[k],cuts[k+1]), l.slice(cuts[k],cuts[k+1])]);
+  return out;
+}
+function renderChart(body,steps){
+  const lines=String(body||"").replace(/\r/g,"").split("\n"); const html=[]; const secs=[];
+  for(let i=0;i<lines.length;i++){
+    const raw=lines[i].replace(/\t/g,"    ");
+    if(!raw.trim()){ html.push('<div class="ln"></div>'); continue; }
+    if(isSection(raw)){ const id="s"+secs.length; secs.push([id,raw.trim().replace(/^\*\*|\*\*$/g,"").replace(/^\[|\].*$/g,"").slice(0,24)]); html.push(`<div class="sec" id="${id}">${esc(raw.trim().replace(/\*\*/g,""))}</div>`); continue; }
+    if(isChordLine(raw)){
+      const c=transposeLine(raw,steps); const next=lines[i+1]!==undefined?lines[i+1].replace(/\t/g,"    "):null;
+      if(next!==null && next.trim() && !isChordLine(next) && !isSection(next)){
+        const parts=chunks(c,next); i++;
+        html.push('<div class="pairline">'+parts.map(([a,b])=>`<span class="pair"><span class="c">${esc(a)}</span><span>${inlineChords(b,steps)}</span></span>`).join("")+'</div>');
+      } else html.push(`<div class="chordonly">${esc(c)}</div>`);
+      continue;
+    }
+    html.push(`<div class="lyr">${inlineChords(raw,steps)}</div>`);
+  }
+  return {html:html.join(""), secs};
+}
+function countChords(t){ return String(t).split(/\s+/).filter(x=>x&&isChord(x)).length; }
+function repeatOf(t){ const m=String(t).match(/(?:^|[\s(])x\s?([2-8])\b/i); return m?+m[1]:1; }
+function chartWeights(body){ // mirrors renderChart: one weight per rendered line
+  const lines=String(body||"").replace(/\r/g,"").split("\n"); const ws=[];
+  for(let i=0;i<lines.length;i++){ const raw=lines[i].replace(/\t/g,"    ");
+    if(!raw.trim()){ ws.push(0.1); continue; }
+    if(isSection(raw)){ ws.push(0.25); continue; }
+    if(isChordLine(raw)){ const next=lines[i+1]!==undefined?lines[i+1].replace(/\t/g,"    "):null;
+      if(next!==null && next.trim() && !isChordLine(next) && !isSection(next)) i++;
+      ws.push(Math.max(1,countChords(raw))*repeatOf(raw)); continue; }
+    const inl=(raw.match(/\[[A-G][^\]\s]{0,8}\]/g)||[]).length; ws.push(Math.max(1,inl)*repeatOf(raw)); }
+  return ws; }
+window.BAND={"until":"2026-12-08","untilLabel":"Tue, Dec 8, 2026","banner":"Link works until Tue, Dec 8, 2026 · The Things We Don't Talk About, Tue, Dec 1, 2026","name":"The Things We Don't Talk About","date":"2026-12-01","dateLabel":"Tue, Dec 1, 2026","venue":"","memo":"","items":[{"type":"song","title":"The Things we Don't Talk About (JUL 2026)","artist":"","key":"D","capo":1,"bpm":"","tuning":"Standard","memo":"","note":"","body":"Capo 1\n\nIntro: D, Dbm, Bm, G\n[Verse 1]\nD                      F#m\nThere is a silence in the room\n                              Bm\nThat speaks louder than the day\n                         F#m\nYou both smile like it's nothing\n                    G\nBut I know it's not okay\n                         D\nYou're holding in the weather\n                          A\nLike you're trying not to cry\n                         Bm\nDoing your part to be steady\n          A         G\nBut I see it in your eyes\n\n[Chorus]\n             G              A\nThere are things we don't talk Aout\n         D                 Bm\nThat live deep inside our hearts\n          G              A\nAnd I wish I could pull them out\n          D           Bm\nAnd gently take them apart\n          G              A\nBut you carry them with grace\n          D (Dbm)       Bm.    (A)\nEven when the nights are rough\n          G\nAnd I hope you feel my love\n(no chords).        D\nI know it's not enough...\n\n [Bridge 1]\n   D                       A\nI tried to keep the rain away\n                          Bm\nTo shield you from the storm\n                       G\nBut maybe I forgot to say\n  A                    D\nIt's okay to not feel warm\n                       A\nI regret the quiet moments\n                        Bm\nWhere I could've let you cry....\n\n[Verse 2]\nBm                       Gm\nI know you dream in silence\n                          Bm\nOf a path that's long gone\n                         Gm\nStill hoping for a chapter\n                            G\nWhere we all come back, rDorn\n                         D\nAnd you think you stand so steady\n                          A\nBut your heart leans soft and wide\n                          Bm\nYou're strong and full of fire\n          A         G\nBut the ache is on the inside\n\n[Chorus]\n             G              A\nThere are things we don't talk Aout\n        D                  Bm\nThat echo through the days\n          G              A\nAnd I see the strength you carry\n          D           Bm\nIn a hundred quiet ways\n          G             A\nI might never find the words\n          D (Dbm)       Bm.    (A)\nBut I hold you when it's tough\n        G\nAnd I hope you feel my love\n  G         A        Bm\nI know it's not enough...\n\n[Bridge 2]\n                         A\nMaybe there is no balance\n                          Bm\nOnly moments where we try\n                       G\nAnd every change we make\n  A                    D\nIs a chance, not to say goodbye\n                       A\nYou don't need to smile for me\n                        Bm\nIt's alright to ask me why\n[Suspense....]\n\n[Final Chorus]\n             G              A\nThere are things we don't talk Aout\n        D                  Bm\nBut you'll never walk alone\n          G              A\nThis house is made of courage\n          D           Bm\nAnd will always be your home\n          G              A\nYou don't have to be so brave\n          D (Dbm)       Bm.    (A)\nBut I see you, strong and tough\n          G\nAnd I hope you feel my love\n  G         A        Bm\nI hope it's just enough\n\n[Outro]\n                       A\nAnd I know it has been rough,\n                      Bm\nBut the hardest part is past,\n                        G\nand your eyes begin to smile\n                      G\ntalk in 20 years time\n                            D\nAout the things you wouldn't ask.\n\nOutro: D, Dbm, Bm, G, D","cue":false,"link":"","speed":6,"len":210}]};
+(function bandPlayer(){
+  const D=window.BAND, app=document.getElementById("app"), bar=document.getElementById("barhost");
+  const todayISO=(()=>{const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
+  if(D.until && todayISO>D.until){ const b=document.getElementById("bandbanner"); if(b) b.remove();
+    app.innerHTML=`<div style="min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:14px"><h1>This link has expired</h1><p style="font-size:17px;margin:0">The ${esc(D.name)} set (${esc(D.dateLabel)}) was available until ${esc(D.untilLabel)}. Ask Sebastian for the link to the next gig.</p></div>`; return; }
+  const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+  let abs=ls.get("band.abs",false); let fs=ls.get("band.fs",18); const setFs=()=>document.documentElement.style.setProperty("--fs",fs+"px"); setFs();
+  const speeds=ls.get("band.speed."+D.name+D.date,{});
+  const absOn=it=>abs&&it&&it.capo>0;
+  const absToggle=compact=>`<div class="absbox">${compact?"":'<div class="eyebrow">Chords</div>'}<div class="seg" role="group" aria-label="Chord style"><button data-a="abs0" aria-pressed="${!abs}">With capo<small>capo shapes</small></button><button data-a="abs1" aria-pressed="${abs}">Absolute<small>real chords, no capo</small></button></div>${compact&&abs?'<div class="muted" style="font-size:12px">Showing the actual sounding chords. No capo needed.</div>':""}</div>`; const lvl=i=>speeds[i]||D.items[i].speed||6;
+  const READ=0.33, SPU=L=>4.4-0.35*(L-1), N=D.items.length;
+  const sc={on:false,raf:0,t:0,tl:null,total:0,seg:0,last:0,lead:0,touch:false,hold:0,held:false,lastY:null,lock:null};
+  const idx=()=>{ const m=location.hash.match(/^#s(\d+)$/); return m?Math.min(N-1,+m[1]):-1; };
+  const label=it=>it.type==="spiel"?(it.text==null?"🎤 "+it.kind:"🎤 "+it.kind):it.title;
+  const secs=it=>it.type==="spiel"?it.min*60:it.len;
+  const clock=i=>{ let b=0,t=0; D.items.forEach((it,k)=>{ const s=secs(it); t+=s; if(k<i) b+=s; }); return `<span class="clock">${Math.round(b/60)} min in · ${Math.round((t-b)/60)} left</span>`; };
+  const fmt=s=>Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
+  const navb=i=>({prev:i>0?`<a class="navbtn" href="#s${i-1}">← <span class="lbl">Previous</span></a>`:`<a class="navbtn" href="#">← <span class="lbl">Set</span></a>`,
+    next:i<N-1?`<a class="navbtn next" href="#s${i+1}"><span class="lbl">Next: ${esc(label(D.items[i+1]))}</span> →</a>`:`<a class="navbtn next" href="#"><span class="lbl">End of set</span> ✓</a>`});
+  function stop(){ sc.on=false; cancelAnimationFrame(sc.raf); try{sc.lock&&sc.lock.release();}catch(e){} sc.lock=null; drawBar(); }
+  function home(){ stop(); bar.innerHTML="";
+    const tot=D.items.reduce((a,it)=>a+secs(it),0), ns=D.items.filter(it=>it.type==="song").length;
+    app.innerHTML=`<div class="stack"><div class="eyebrow">Band set · from Sebastian</div><h1>${esc(D.name)}</h1>
+      ${D.memo?`<div class="memo"><span class="eyebrow">Set direction</span>${esc(D.memo)}</div>`:""}
+      <p style="margin:0;font-weight:600">Total ≈ ${Math.round(tot/60)} min · ${ns} songs</p>
+      ${D.items.some(x=>x.type==="song"&&x.capo)?absToggle():""}
+      <div class="row"><a class="btn primary" href="#s0">▶ Play the set</a></div>
+      <ol class="items">${D.items.map((it,i)=>`<li class="item ${it.type==="spiel"?"spiel":""}"><span class="n">${it.type==="spiel"?"🎤":D.items.slice(0,i+1).filter(x=>x.type==="song").length}</span><div class="body"><a class="ttl" href="#s${i}" style="color:inherit;text-decoration:none">${esc(it.type==="spiel"?it.kind:it.title)}</a>
+        <div class="row" style="gap:6px">${it.type==="song"?`${it.artist?`<span class="muted" style="font-size:13px">${esc(it.artist)}</span>`:""}${it.capo?(abs?`<span class="badge">No capo</span>`:`<span class="badge capo">Capo ${it.capo}</span>`):""}${it.key?`<span class="badge">${esc(it.key)}</span>`:""}${it.cue?`<span class="badge heart">Cue card</span>`:""}<span class="muted" style="font-size:12px">${fmt(it.len)}</span>${it.note?`<span class="muted" style="font-size:13px">· ${esc(it.note)}</span>`:""}`:`<span class="badge">~${it.min<1?"30 sec":it.min+" min"}</span>`}</div></div><span></span></li>`).join("")}</ol></div>`;
+  }
+  function show(i){ stop(); const it=D.items[i]; const b=navb(i);
+    const nav=`<nav class="stagenav">${b.prev}<span class="pos"><span>${i+1} / ${N}</span></span>${b.next}</nav>`, end=`<div class="endnav">${b.prev}${b.next}</div>`;
+    if(it.type==="spiel"){ const nx=D.items[i+1];
+      app.innerHTML=`${nav}<div class="songhead"><div class="eyebrow">${esc(it.kind)} · ~${it.min<1?"30 sec":it.min+" min"} · ${clock(i)}</div><h1>🎤 ${esc(it.kind)}</h1></div>
+        ${it.text==null?`<div class="spielcard ph">🎤 ${esc(it.kind)} · ~${it.min<1?"30 sec":it.min+" min"}${nx&&nx.type==="song"?`<div class="muted" style="font-size:15px;margin-top:10px;font-family:var(--body)">Next up: ${esc(nx.title)}</div>`:""}</div>`:`<div class="spielcard">${esc(it.text)||'<span class="muted">Nothing written for this spiel.</span>'}</div>`}${end}`;
+      return drawBar(); }
+    const {html}=renderChart(it.body,absOn(it)?it.capo:0); const songNo=D.items.slice(0,i+1).filter(x=>x.type==="song").length, ns=D.items.filter(x=>x.type==="song").length;
+    app.innerHTML=`${nav}<div class="songhead"><div class="eyebrow">Song ${songNo} of ${ns} · ${clock(i)}</div><h1>${esc(it.title)}</h1>
+      <div class="row">${it.artist?`<span class="muted">${esc(it.artist)}</span>`:""}${absOn(it)?`<span class="badge">Absolute · no capo</span>`:it.capo?`<span class="badge capo">Capo ${it.capo}</span>`:`<span class="badge">No capo</span>`}${it.key?`<span class="badge">Key ${esc(it.key)}</span>`:""}${it.bpm?`<span class="badge">${esc(it.bpm)} BPM</span>`:""}${it.tuning&&it.tuning!=="Standard"?`<span class="badge">${esc(it.tuning)}</span>`:""}${it.link?`<a href="${esc(it.link)}" target="_blank" rel="noopener" style="font-size:13px">▶ Listen</a>`:""}</div>
+      ${it.memo?`<div class="memo"><span class="eyebrow">Memo · vibe</span>${esc(it.memo)}</div>`:""}${it.note?`<div class="memo"><span class="eyebrow">Tonight</span>${esc(it.note)}</div>`:""}</div>
+      ${it.capo?absToggle(true):""}${it.cue||!String(it.body).trim()?`<div class="cue"><div class="big">${it.key?`<div><span class="lbl">Key</span><span>${esc(it.key)}</span></div>`:""}<div><span class="lbl">Capo</span><span>${absOn(it)?"None":it.capo||"None"}</span></div>${it.bpm?`<div><span class="lbl">BPM</span><span>${esc(it.bpm)}</span></div>`:""}</div><div class="muted" style="font-size:14px">Cue card only for this song.</div></div>`:`<div class="chart" id="chart">${html}</div>`}${end}`;
+    drawBar();
+  }
+  function drawBar(){ const i=idx(); if(i<0){ bar.innerHTML=""; return; } const it=D.items[i]; const chart=!!document.getElementById("chart");
+    let est=""; if(chart){ const W=chartWeights(it.body).reduce((a,b)=>a+b,0); est=" · ≈"+fmt(W*SPU(lvl(i))); }
+    bar.innerHTML=`<div class="bar"><div class="in"><div class="grp"><button data-a="fs-">A−</button><span class="v">${fs}px</span><button data-a="fs+">A+</button></div>
+      ${chart?`<div class="grp"><button data-a="slower">−</button><span class="v" style="min-width:86px">Speed ${lvl(i)}${est}</span><button data-a="faster">+</button></div><button class="play" data-a="play" aria-pressed="${sc.on}">${sc.on?"Pause":"Scroll"}</button>`:""}</div></div>`; }
+  function timeline(){ const el=document.getElementById("chart"); if(!el) return null; const i=idx(); const ws=chartWeights(D.items[i].body); const spu=SPU(lvl(i)); let t=0;
+    const tl=[...el.children].map((k,j)=>{ const r=k.getBoundingClientRect(); const o={top:r.top+scrollY,h:Math.max(1,r.height),t0:t,d:(ws[j]??0.1)*spu}; t+=o.d; return o; }); return {tl,total:t}; }
+  function tAt(tl){ const y=scrollY+innerHeight*READ; if(!tl.length||y<tl[0].top) return 0; for(const s of tl){ if(y<s.top+s.h) return s.t0+Math.max(0,Math.min(1,(y-s.top)/s.h))*s.d; } const l=tl[tl.length-1]; return l.t0+l.d; }
+  function yAt(t){ const tl=sc.tl; let k=sc.seg; while(k<tl.length-1&&t>=tl[k].t0+tl[k].d) k++; while(k>0&&t<tl[k].t0) k--; sc.seg=k; const s=tl[k]; return s.top+Math.max(0,Math.min(1,(t-s.t0)/s.d))*s.h-innerHeight*READ; }
+  const maxY=()=>Math.max(0,document.documentElement.scrollHeight-innerHeight);
+  function start(){ const b=timeline(); if(!b||!b.tl.length) return; sc.tl=b.tl; sc.total=b.total; sc.seg=0; sc.t=tAt(b.tl); if(sc.t>=b.total-0.5) sc.t=0;
+    sc.on=true; sc.last=performance.now(); sc.touch=false; sc.hold=0; sc.held=false; sc.lastY=null;
+    try{ navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>sc.lock=l).catch(()=>{}); }catch(e){}
+    const first=yAt(sc.t); sc.lead=Math.abs(first-scrollY)>40?0.6:0; if(sc.lead) window.scrollTo({top:first,behavior:"smooth"});
+    const step=now=>{ if(!sc.on) return; let dt=(now-sc.last)/1000; sc.last=now; if(dt>0.5) dt=0.05;
+      if(sc.lead>0){ sc.lead-=dt; sc.raf=requestAnimationFrame(step); return; }
+      if(sc.touch||now<sc.hold){ sc.held=true; sc.raf=requestAnimationFrame(step); return; }
+      if(sc.held){ sc.held=false; sc.seg=0; sc.t=tAt(sc.tl); }
+      sc.t+=dt; if(sc.t>=sc.total){ stop(); return; }
+      const y=Math.max(0,Math.min(maxY(),yAt(sc.t))); sc.lastY=y; window.scrollTo(0,y); sc.raf=requestAnimationFrame(step); };
+    sc.raf=requestAnimationFrame(step); drawBar(); }
+  document.addEventListener("click",e=>{ const a=e.target.closest("[data-a]"); if(!a) return; const k=a.dataset.a, i=idx();
+    if(k==="abs0"||k==="abs1"){ abs=k==="abs1"; ls.set("band.abs",abs); const y=scrollY; if(i<0) home(); else { show(i); window.scrollTo(0,y); } return; }
+    if(k==="fs+"||k==="fs-"){ fs=Math.max(12,Math.min(44,fs+(k==="fs+"?2:-2))); ls.set("band.fs",fs); setFs(); if(sc.on){ const keep=sc.t/sc.total; const nb=timeline(); sc.tl=nb.tl; sc.total=nb.total; sc.t=keep*nb.total; sc.seg=0; } return drawBar(); }
+    if(k==="slower"||k==="faster"){ const keep=sc.on?sc.t/sc.total:null; speeds[i]=Math.max(1,Math.min(10,lvl(i)+(k==="slower"?-1:1))); ls.set("band.speed."+D.name+D.date,speeds); if(sc.on){ const nb=timeline(); sc.tl=nb.tl; sc.total=nb.total; sc.t=keep*nb.total; sc.seg=0; } return drawBar(); }
+    if(k==="play") return sc.on?stop():start(); });
+  document.addEventListener("touchstart",e=>{ if(sc.on&&!e.target.closest(".bar,.stagenav")) sc.touch=true; },{passive:true});
+  const up=()=>{ if(sc.touch){ sc.touch=false; sc.hold=performance.now()+350; } };
+  document.addEventListener("touchend",up,{passive:true}); document.addEventListener("touchcancel",up,{passive:true});
+  window.addEventListener("wheel",()=>{ if(sc.on) sc.hold=performance.now()+400; },{passive:true});
+  window.addEventListener("scroll",()=>{ if(!sc.on||sc.lead>0||sc.lastY==null) return; if(Math.abs(scrollY-sc.lastY)>3) sc.hold=performance.now()+350; },{passive:true});
+  document.addEventListener("keydown",e=>{ const i=idx(); if(i<0) return; if(e.key===" "&&document.getElementById("chart")){ e.preventDefault(); sc.on?stop():start(); } else if(e.key==="ArrowRight"&&i<N-1) location.hash="s"+(i+1); else if(e.key==="ArrowLeft"&&i>0) location.hash="s"+(i-1); });
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden&&sc.on) stop(); });
+  const render=()=>{ const i=idx(); if(i<0) home(); else show(i); window.scrollTo(0,0); };
+  window.addEventListener("hashchange",render); render();
+})();
+})();</script><script>(function bandLatestCheck(){ try{ const f=location.pathname.split("/").pop().replace(/\.html$/,""); const base=f.replace(/-v\d+$/,"");
+  fetch(new URL("latest.json",location.href).href+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{ const l=d&&d[base]; if(!l||l===f) return;
+    const b=document.createElement("div"); b.style.cssText="position:sticky;top:0;z-index:99;background:#b4530a;color:#fff;padding:12px 16px;font:600 15px system-ui,sans-serif;text-align:center";
+    b.innerHTML='Check out: this set has changed. <a style="color:#fff" href="'+l+'">Open the latest version</a>'; document.body.prepend(b); }).catch(()=>{}); }catch(e){} })()</script></body></html>
